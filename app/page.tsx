@@ -1,65 +1,123 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import confetti from "canvas-confetti";
+
+const steps = [
+  {
+    title: "Hello Khargosh",
+    description: "I have a little surprise for you today...",
+    buttonText: "Click to Start",
+    image: "/rose.png",
+  },
+  {
+    title: "Do you know?",
+    description: "Today is Rose Day, the beginning of a week full of love. But for me, every day is special because you are in it.",
+    buttonText: "Tell me why ❤️",
+    image: "/kiss.png"
+  },
+  {
+    title: "Every Moment...",
+    description: "Spending time with you feels like a beautiful dream I never want to wake up from.",
+    buttonText: "Continue",
+    image: "/together.png", 
+  },
+  {
+    title: "A Rose For You",
+    description: "Roses are red, violets are blue, I am so lucky to have a partner like you.",
+    buttonText: "Accept Rose 🌹",
+    image: "/rose.png",
+  },
+  {
+    title: "My Promise",
+    description: "Just like a rose, my love for you will bloom forever. No matter the thorns (hard times), I will always hold on to you.",
+    buttonText: "One Last Thing ✨",
+  },
+  {
+    title: "Happy Rose Day!",
+    description: "May your life be as beautiful and fragrant as a blooming rose. I love you!",
+    buttonText: "Replay",
+    image: "/bukeh.png", // Add your final bouquet image
+    isFinal: true,
+  },
+];
+
+export default function RoseDay() {
+  const [currentStep, setCurrentStep] = useState(0);
+
+  const handleNext = () => {
+    if (currentStep === steps.length - 1) {
+      setCurrentStep(0);
+    } else {
+      if (steps[currentStep].title === "A Rose For You") {
+        confetti({
+          particleCount: 150,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ["#ff0000", "#ff69b4", "#ffffff"],
+        });
+      }
+      setCurrentStep((prev) => prev + 1);
+    }
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <main className="min-h-screen flex items-center justify-center bg-[#5c0a1a] overflow-hidden relative">
+      {/* Floating Petals Background (Simple CSS Animation) */}
+      {/* <div className="absolute inset-0 pointer-events-none">
+        {[...Array(15)].map((_, i) => (
+          <motion.div
+            key={i}
+            initial={{ y: -10, x: 100 + "%", opacity: 0 }}
+            animate={{ y: "110vh", opacity: [0, 1, 0] }}
+            transition={{ duration: Math.random() * 5 + 5, repeat: Infinity, delay: Math.random() * 5 }}
+            className="absolute text-red-400 opacity-20"
+          >
+            🌹
+          </motion.div>
+        ))}
+      </div> */}
+
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={currentStep}
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 1.1 }}
+          transition={{ duration: 0.5 }}
+          className="relative z-10 w-[90%]  max-w-md p-8 rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 shadow-2xl text-center text-white"
+        >
+          <div className="flex justify-center items-center gap-4">
+            <div className="flex justify-center items-center mb-6 h-28 w-48 bg-auto">
+            {(
+              steps[currentStep].image && (
+                <img 
+                  src={steps[currentStep].image} 
+                  alt="romantic" 
+                  className="rounded-xl w-full h-48 object-cover shadow-lg p-6 m-6"
+                />
+              )
+            )}
+          </div>
+          </div>
+
+          <h1 className="text-3xl font-serif font-bold mb-4 italic">
+            {steps[currentStep].title}
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          
+          <p className="text-lg text-white/90 mb-8 leading-relaxed">
+            {steps[currentStep].description}
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+          <button
+            onClick={handleNext}
+            className="w-full py-3 px-6 rounded-full bg-linear-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 transition-all font-semibold shadow-lg active:scale-95"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            {steps[currentStep].buttonText}
+          </button>
+        </motion.div>
+      </AnimatePresence>
+    </main>
   );
 }
